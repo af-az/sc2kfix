@@ -561,10 +561,7 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 						bIsFlipped = FALSE;
 					else
 						bIsFlipped = XBITReturnIsFlipped(iX, iY);
-					int16_t nOffX = iMapOffSetX;
-					if (GET_TILE_RANGE(iTile, TILE_SUSPENSION_BRIDGE_START_B, TILE_ELEVATED_POWERLINES) && bIsFlipped)
-						nOffX -= 1;
-					L_drawShape_SC2K1996(iSprite, nOffX, iSprTop, bIsFlipped, 0, bMarkBadTerrain);
+					L_drawShape_SC2K1996(iSprite, iMapOffSetX, iSprTop, bIsFlipped, 0, bMarkBadTerrain);
 					iTraffic = GetXTRFByteDataWithNormalCoordinates(iX, iY);
 					if (iSprite < nSprHighway || iSprite >= nSprSuspBridge)
 						iLowTrfThreshold = 85;
@@ -590,7 +587,7 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 							if (iTraffic > iHeavyTrfThreshold)
 								iTrafficSpriteOffset = trafficSpriteOverlayLevels[iTrafficSpriteOffset];
 							iTrafficSprite = iTrafficSpriteOffset + nSprFireStart;
-							Game_DrawProcessMaskObject(iTrafficSprite, nOffX, iSprTop + pArrSpriteHeaders[iSprite].wHeight - pArrSpriteHeaders[iTrafficSprite].wHeight, bIsFlipped);
+							Game_DrawProcessMaskObject(iTrafficSprite, iMapOffSetX, iSprTop + pArrSpriteHeaders[iSprite].wHeight - pArrSpriteHeaders[iTrafficSprite].wHeight, bIsFlipped);
 						}
 					}
 					if (iX < GAME_MAP_SIZE &&
@@ -600,7 +597,7 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 						if (iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE && XBITReturnIsWater(iX, iY) && iTile == TILE_ELEVATED_POWERLINES)
 							iIndTop -= nLandAltScale;
 						iIndTop = iIndTop - nScale;
-						Game_DrawProcessObject(nSprPowerInd, nOffX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale, iIndTop, 0, 0);
+						Game_DrawProcessObject(nSprPowerInd, iMapOffSetX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale, iIndTop, 0, 0);
 					}
 				}
 			}
@@ -922,13 +919,10 @@ extern "C" void __cdecl Hook_DrawUnderTile(__int16 iX, __int16 iY) {
 								bIsFlipped = FALSE;
 							else
 								bIsFlipped = XBITReturnIsFlipped(iX, iY);
-							int16_t nOffX = iRight;
-							if (GET_TILE_RANGE(iTile, TILE_SUSPENSION_BRIDGE_START_B, TILE_ELEVATED_POWERLINES) && bIsFlipped)
-								nOffX -= 1;
-							Game_DrawProcessObject(iSprite, nOffX, iSprBottom, bIsFlipped, 0);
+							Game_DrawProcessObject(iSprite, iRight, iSprBottom, bIsFlipped, 0);
 							if (iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE &&
 								XBITReturnIsPowerable(iX, iY) && !XBITReturnIsPowered(iX, iY)) {
-								iSprPwrIndRight = nOffX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale;
+								iSprPwrIndRight = iRight + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale;
 								if ((iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE && XBITReturnIsWater(iX, iY) && iTile == TILE_ELEVATED_POWERLINES) ||
 									(iTerrainTile >= TERRAIN_01 && iTerrainTile < TERRAIN_13))
 									iBottom -= nLandAltScale;
@@ -3477,7 +3471,10 @@ void L_drawShape_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bottom, __in
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, bTerrainError);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			if (isFlipped)
+				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			else
+				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3514,7 +3511,10 @@ void L_drawShapeSpecific_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bott
 		shapeData = Get_SpecificSpriteCache_Buffer(shapePtr, nSpriteID, nType);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			if (isFlipped)
+				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			else
+				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3547,7 +3547,10 @@ void L_drawShapeDialog_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bottom
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			if (isFlipped)
+				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			else
+				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3757,7 +3760,10 @@ extern "C" void __cdecl Hook_drawMaskShape(__int16 nSpriteID, __int16 left, __in
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeTop = top + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			nShapeLeft = left + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			if (isFlipped)
+				nShapeLeft = (left - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			else
+				nShapeLeft = left + Get_SpriteCache_Width(shapePtr, nSpriteID);
 			if (shapeRight > left && nShapeLeft > shapeLeft && shapeBottom > top && nShapeTop > shapeTop) {
 				int nLeft = (isFlipped) ? nShapeLeft : left;
 				baseShapeData = Get_SpriteCache_BaseBuffer(shapePtr, nSpriteID);
@@ -3782,7 +3788,10 @@ extern "C" void __cdecl Hook_drawShadowShape(__int16 nSpriteID, __int16 right, _
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			if (isFlipped)
+				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			else
+				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				baseShapeData = Get_SpriteCache_BaseBuffer(shapePtr, nSpriteID);
