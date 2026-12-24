@@ -69,7 +69,7 @@ BOOL PrepareDialogSpriteGraphic_SC2K1996(CGraphics *pGraphic, HWND hWnd, sprite_
 
 							L_hWndBeginProcessObject_SC2K1996(hWnd, pSprBits, sprPt.x, sprPt.y, pDlgRect);
 							if (nType >= PALCACHE_TYPE_CYCLE)
-								L_drawShapeSpecific_SC2K1996(nSpriteID, 0, 0, isFlipped, doInvert, nType);
+								L_drawShapeSpecific_SC2K1996(nSpriteID, 1, 0, isFlipped, doInvert, nType);
 							else
 								L_drawShapeDialog_SC2K1996(nSpriteID, 0, 0, 0, 0);
 							Game_FinishProcessObjects();
@@ -110,7 +110,7 @@ void ShowCurrentDialogSpriteGraphic_SC2K1996(CGraphics *pGraphic, HWND hWnd, spr
 
 					L_hWndBeginProcessObject_SC2K1996(hWnd, pSprBits, sprPt.x, sprPt.y, pDlgRect);
 					if (nType >= PALCACHE_TYPE_CYCLE)
-						L_drawShapeSpecific_SC2K1996(nSpriteID, 0, 0, isFlipped, doInvert, nType);
+						L_drawShapeSpecific_SC2K1996(nSpriteID, 1, 0, isFlipped, doInvert, nType);
 					else
 						L_drawShapeDialog_SC2K1996(nSpriteID, 0, 0, 0, 0);
 					Game_FinishProcessObjects();

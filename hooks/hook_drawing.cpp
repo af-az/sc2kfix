@@ -3461,6 +3461,18 @@ static void L_drawShapeSpecific_OutOfContext(BYTE *shapePtr, __int16 nSpriteID, 
 	}
 }
 
+static int GetHorzShapeOffset(__int16 right, __int16 shapeWidth, __int16 isFlipped)
+{
+	int nShapeRight;
+
+	nShapeRight = right;
+	if (isFlipped && nShapeRight > 0)
+		nShapeRight -= 1;
+	nShapeRight += shapeWidth;
+
+	return nShapeRight;
+}
+
 void L_drawShape_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bottom, __int16 isFlipped, __int16 doInvert, bool bTerrainError) {
 	sprite_header_t *shapePtr;
 	BYTE *shapeData, *baseShapeData;
@@ -3471,10 +3483,7 @@ void L_drawShape_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bottom, __in
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, bTerrainError);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			if (isFlipped)
-				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
-			else
-				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			nShapeRight = GetHorzShapeOffset(right, Get_SpriteCache_Width(shapePtr, nSpriteID), isFlipped);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3511,10 +3520,7 @@ void L_drawShapeSpecific_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bott
 		shapeData = Get_SpecificSpriteCache_Buffer(shapePtr, nSpriteID, nType);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			if (isFlipped)
-				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
-			else
-				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			nShapeRight = GetHorzShapeOffset(right, Get_SpriteCache_Width(shapePtr, nSpriteID), isFlipped);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3547,10 +3553,7 @@ void L_drawShapeDialog_SC2K1996(__int16 nSpriteID, __int16 right, __int16 bottom
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			if (isFlipped)
-				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
-			else
-				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			nShapeRight = GetHorzShapeOffset(right, Get_SpriteCache_Width(shapePtr, nSpriteID), isFlipped);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				// The 'doInvert' flag is used from the InvertShape and InvertTerrain calls.
@@ -3760,10 +3763,7 @@ extern "C" void __cdecl Hook_drawMaskShape(__int16 nSpriteID, __int16 left, __in
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeTop = top + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			if (isFlipped)
-				nShapeLeft = (left - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
-			else
-				nShapeLeft = left + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			nShapeLeft = GetHorzShapeOffset(left, Get_SpriteCache_Width(shapePtr, nSpriteID), isFlipped);
 			if (shapeRight > left && nShapeLeft > shapeLeft && shapeBottom > top && nShapeTop > shapeTop) {
 				int nLeft = (isFlipped) ? nShapeLeft : left;
 				baseShapeData = Get_SpriteCache_BaseBuffer(shapePtr, nSpriteID);
@@ -3788,10 +3788,7 @@ extern "C" void __cdecl Hook_drawShadowShape(__int16 nSpriteID, __int16 right, _
 		shapeData = Get_SpriteCache_Buffer(shapePtr, nSpriteID, false);
 		if (shapeData) {
 			nShapeBottom = bottom + Get_SpriteCache_Height(shapePtr, nSpriteID);
-			if (isFlipped)
-				nShapeRight = (right - 1) + Get_SpriteCache_Width(shapePtr, nSpriteID);
-			else
-				nShapeRight = right + Get_SpriteCache_Width(shapePtr, nSpriteID);
+			nShapeRight = GetHorzShapeOffset(right, Get_SpriteCache_Width(shapePtr, nSpriteID), isFlipped);
 			if (shapeRight > right && shapeLeft < nShapeRight && shapeBottom > bottom && shapeTop < nShapeBottom) {
 				int nRight = (isFlipped) ? nShapeRight : right;
 				baseShapeData = Get_SpriteCache_BaseBuffer(shapePtr, nSpriteID);
