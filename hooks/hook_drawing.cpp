@@ -561,7 +561,10 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 						bIsFlipped = FALSE;
 					else
 						bIsFlipped = XBITReturnIsFlipped(iX, iY);
-					L_drawShape_SC2K1996(iSprite, iMapOffSetX, iSprTop, bIsFlipped, 0, bMarkBadTerrain);
+					int16_t nOffX = iMapOffSetX;
+					if (GET_TILE_RANGE(iTile, TILE_SUSPENSION_BRIDGE_START_B, TILE_ELEVATED_POWERLINES) && bIsFlipped)
+						nOffX -= 1;
+					L_drawShape_SC2K1996(iSprite, nOffX, iSprTop, bIsFlipped, 0, bMarkBadTerrain);
 					iTraffic = GetXTRFByteDataWithNormalCoordinates(iX, iY);
 					if (iSprite < nSprHighway || iSprite >= nSprSuspBridge)
 						iLowTrfThreshold = 85;
@@ -587,7 +590,7 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 							if (iTraffic > iHeavyTrfThreshold)
 								iTrafficSpriteOffset = trafficSpriteOverlayLevels[iTrafficSpriteOffset];
 							iTrafficSprite = iTrafficSpriteOffset + nSprFireStart;
-							Game_DrawProcessMaskObject(iTrafficSprite, iMapOffSetX, iSprTop + pArrSpriteHeaders[iSprite].wHeight - pArrSpriteHeaders[iTrafficSprite].wHeight, bIsFlipped);
+							Game_DrawProcessMaskObject(iTrafficSprite, nOffX, iSprTop + pArrSpriteHeaders[iSprite].wHeight - pArrSpriteHeaders[iTrafficSprite].wHeight, bIsFlipped);
 						}
 					}
 					if (iX < GAME_MAP_SIZE &&
@@ -597,7 +600,7 @@ static void L_DrawTile_SC2K1996(__int16 iMapOffSetX, __int16 iMapOffSetY, int iX
 						if (iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE && XBITReturnIsWater(iX, iY) && iTile == TILE_ELEVATED_POWERLINES)
 							iIndTop -= nLandAltScale;
 						iIndTop = iIndTop - nScale;
-						Game_DrawProcessObject(nSprPowerInd, iMapOffSetX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale, iIndTop, 0, 0);
+						Game_DrawProcessObject(nSprPowerInd, nOffX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale, iIndTop, 0, 0);
 					}
 				}
 			}
@@ -919,10 +922,13 @@ extern "C" void __cdecl Hook_DrawUnderTile(__int16 iX, __int16 iY) {
 								bIsFlipped = FALSE;
 							else
 								bIsFlipped = XBITReturnIsFlipped(iX, iY);
-							Game_DrawProcessObject(iSprite, iRight, iSprBottom, bIsFlipped, 0);
+							int16_t nOffX = iRight;
+							if (GET_TILE_RANGE(iTile, TILE_SUSPENSION_BRIDGE_START_B, TILE_ELEVATED_POWERLINES) && bIsFlipped)
+								nOffX -= 1;
+							Game_DrawProcessObject(iSprite, nOffX, iSprBottom, bIsFlipped, 0);
 							if (iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE &&
 								XBITReturnIsPowerable(iX, iY) && !XBITReturnIsPowered(iX, iY)) {
-								iSprPwrIndRight = iRight + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale;
+								iSprPwrIndRight = nOffX + (pArrSpriteHeaders[iSprite].wWidth >> 1) - nScale;
 								if ((iX < GAME_MAP_SIZE && iY < GAME_MAP_SIZE && XBITReturnIsWater(iX, iY) && iTile == TILE_ELEVATED_POWERLINES) ||
 									(iTerrainTile >= TERRAIN_01 && iTerrainTile < TERRAIN_13))
 									iBottom -= nLandAltScale;
